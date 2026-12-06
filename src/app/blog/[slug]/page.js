@@ -1,48 +1,26 @@
-import fs from 'fs';
-import path from 'path';
-import { remark } from 'remark';
-import html from 'remark-html';
-import matter from 'gray-matter';
-import Header from '@/components/header/Header';
-import styles from './Article.module.css';
+import { getAllSlugs, getPost } from '@/lib/posts';
+import PostMeta from '@/components/PostMeta';
+
+export const dynamicParams = false;
+
+// Must be async: Next 14's dev server doesn't detect a sync version under output: 'export'.
+export async function generateStaticParams() {
+  return getAllSlugs().map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }) {
+  const post = await getPost(params.slug);
+  return { title: post.title, description: post.description || undefined };
+}
 
 export default async function BlogPost({ params }) {
-  const { slug } = params;
-
-  // Fetch the blog post content based on the slug
-  const postsDirectory = path.join(process.cwd(), 'posts');
-  const filePath = path.join(postsDirectory, `${slug}.md`);
-  const fileContents = fs.readFileSync(filePath, 'utf8');
-
-  // Parse the Markdown content and front matter
-  const { data, content: markdownContent } = matter(fileContents);
-
-  // Convert Markdown to HTML
-  const processedContent = await remark()
-    .use(html)
-    .process(markdownContent);
-
-  const content = processedContent.toString();
+  const post = await getPost(params.slug);
 
   return (
-		<>
-			<Header pageName={data.title} />
-			<div className={styles["article-container"]}>
-				<article className={styles.article}>
-					<div dangerouslySetInnerHTML={{ __html: content }} />
-				</article>
-			</div>
-		</>
+    <article className="post">
+      <PostMeta post={post} />
+      <h1 className="heading title">{post.title}</h1>
+      <div className="prose full" dangerouslySetInnerHTML={{ __html: post.html }} />
+    </article>
   );
 }
-
-// Function to generate static paths
-export async function generateStaticParams() {
-  const postsDirectory = path.join(process.cwd(), 'posts');
-  const filenames = fs.readdirSync(postsDirectory);
-
-  return filenames.map((filename) => ({
-    slug: filename.replace('.md', ''),
-  }));
-}
-

@@ -1,6 +1,8 @@
 ---
 title: "an intro to swarm robotics"
 date: "01/09/2024"
+tags: [robotics, swarms]
+description: "Emergent behaviour, ant bridges, and why a thousand cheap robots can beat one expensive one."
 ---
 
 # So, what is swarm robotics?

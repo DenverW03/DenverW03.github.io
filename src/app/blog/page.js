@@ -1,41 +1,24 @@
-import fs from 'fs';
-import path from 'path';
 import Link from 'next/link';
-import matter from 'gray-matter';
-import Header from '@/components/header/Header';
-import styles from './Blog.module.css';
+import { getAllPosts } from '@/lib/posts';
+import PostMeta from '@/components/PostMeta';
 
-// The main Blog page component
-export default async function BlogPage() {
-  // Fetch the list of blog posts
-  const postsDirectory = path.join(process.cwd(), 'posts');
-  const filenames = fs.readdirSync(postsDirectory);
+export const metadata = { title: 'Posts' };
 
-  const posts = filenames.map((filename) => {
-    const filePath = path.join(postsDirectory, filename);
-    const fileContents = fs.readFileSync(filePath, 'utf8');
-
-    const { data } = matter(fileContents);
-    const slug = filename.replace('.md', '');
-
-    return {
-      slug,
-      title: data.title,
-			date: data.date,
-    };
-  });
+export default function BlogPage() {
+  const posts = getAllPosts();
 
   return (
-		<>
-		<Header pageName="BLOG" />
-    <div className={styles["list-container"]}>
-			{posts.map((post) => (
-					<Link key={post.slug} href={`/blog/${post.slug}`} className={styles["list-item"]}>
-						{`${post.title} - ${post.date}`}
-					</Link>
-			))}
-    </div>
-		</>
+    <section className="section">
+      <h1 className="heading title">Posts</h1>
+      <div className="post-list">
+        {posts.map((post) => (
+          <div key={post.slug} className="post-item">
+            <PostMeta post={post} />
+            <Link href={`/blog/${post.slug}`} className="post-item-title">{post.title}</Link>
+            {post.description && <p>{post.description}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
-

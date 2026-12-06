@@ -1,12 +1,12 @@
-import Header from "@/components/header/Header";
-import ProjectContainer from "@/components/project-container/project-container";
-import styles from "./Projects.module.css";
+import ProjectList from '@/components/ProjectList';
+
+export const metadata = { title: 'Projects' };
 
 export default function Projects() {
-	return(
-		<div className={styles["container"]}>
-			<Header pageName="PROJECTS" />
-			<ProjectContainer />
-		</div>
-	);
+  return (
+    <section className="section">
+      <h1 className="heading title">Projects</h1>
+      <ProjectList />
+    </section>
+  );
 }

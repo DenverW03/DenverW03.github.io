@@ -1,22 +1,29 @@
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-toggle/ThemeContext";
+import { DM_Serif_Display, Zilla_Slab, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
+import site from '@/data/site';
 
-const inter = Inter({ subsets: ["latin"] });
+const display = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: '--font-display' });
+const body = Zilla_Slab({ subsets: ['latin'], weight: ['400', '600'], style: ['normal', 'italic'], variable: '--font-body' });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '600'], style: ['normal', 'italic'], variable: '--font-mono' });
 
 export const metadata = {
-  title: "inclinedev",
-  description: "portfolio website for inclindev/Denver Whiteley",
+  title: { default: site.name, template: `%s · ${site.name}` },
+  description: site.description,
+  alternates: { types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-				<ThemeProvider>
-					{children}
-				</ThemeProvider>
-			</body>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body>
+        <div className="page">
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+        </div>
+      </body>
     </html>
   );
 }
